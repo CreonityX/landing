@@ -5,17 +5,24 @@ document.querySelectorAll('.rail-controls').forEach((controls) => {
   function updateControls() {
     const limit = rail.scrollWidth - rail.clientWidth;
     controls.hidden = limit <= 1;
+    rail.tabIndex = controls.hidden ? -1 : 0;
     previous.disabled = rail.scrollLeft <= 1;
     next.disabled = rail.scrollLeft >= limit - 1;
   }
 
   function moveRail(direction) {
-    const [first, second] = rail.children;
-    if (!second) return;
+    const { scrollLeft } = rail;
+    const limit = rail.scrollWidth - rail.clientWidth;
+    if (limit <= 1) return;
 
-    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-    const index = Math.round(rail.scrollLeft / step);
-    rail.scrollTo({ left: (index + direction) * step });
+    const origin = rail.getBoundingClientRect().left - scrollLeft;
+    const snapPoints = [...rail.children]
+      .filter((item) => getComputedStyle(item).scrollSnapAlign !== 'none')
+      .map((item) => Math.min(limit, item.getBoundingClientRect().left - origin));
+
+    if (direction < 0) snapPoints.reverse();
+    const target = snapPoints.find((position) => direction * (position - scrollLeft) > 1);
+    if (target !== undefined) rail.scrollTo({ left: target });
   }
 
   controls.addEventListener('click', (event) => {
@@ -26,6 +33,7 @@ document.querySelectorAll('.rail-controls').forEach((controls) => {
   });
 
   rail.addEventListener('keydown', (event) => {
+    if (event.target !== rail || controls.hidden) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
 
     event.preventDefault();

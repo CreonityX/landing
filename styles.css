@@ -97,6 +97,8 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 .opening-nav a:hover { text-decoration: underline; }
 
+.opening-nav a[hidden], .showcase[hidden] { display: none; }
+
 .opening-menu-toggle { display: none; }
 
 h1 {
@@ -581,7 +583,56 @@ h1 strong {
 }
 
 @media (max-width: 680px) {
-  .rail { --slot-width: 100%; }
+  .showcase {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(36px, 10vw, 54px);
+    padding-block: clamp(68px, 11svh, 104px) clamp(42px, 6svh, 60px);
+  }
+
+  .showcase h2 {
+    font-size: clamp(38px, 9vw, 64px);
+    writing-mode: horizontal-tb;
+    rotate: none;
+  }
+
+  .rail {
+    --rail-gap: clamp(10px, 3vw, 20px);
+    --slot-width: calc((100% - var(--rail-gap)) / 2);
+    display: grid;
+    grid-auto-flow: column dense;
+    grid-auto-columns: var(--slot-width);
+    grid-template-rows: repeat(2, auto);
+    padding-bottom: 0;
+  }
+
+  .rail > li { scroll-snap-align: none; }
+  .rail > li:is(:nth-child(4n + 1), :nth-child(4n + 2)) { grid-row: 1; }
+  .rail > li:is(:nth-child(4n + 3), :nth-child(4n + 4)) { grid-row: 2; }
+
+  .rail > li:nth-child(4n + 1) {
+    scroll-snap-align: start;
+  }
+
+  /* Reserve the second column when only one item is on the last page. */
+  .rail:has(> li:last-child:nth-child(4n + 5))::after {
+    content: "";
+    grid-row: 1;
+  }
+
+  .rail-controls {
+    grid-column: 1;
+    margin-top: 0;
+  }
+
+  .creator-art { width: min(89%, 170px); }
+  .creator-name, .creator-category { width: min(100%, 200px); }
+  .creator-category { margin-top: -3px; }
+  .creator-category text { font-size: 20px; }
+  .creator-social svg { width: 18px; height: 18px; }
+  .brands { align-content: start; }
+  .brand-rail { row-gap: clamp(28px, 8svh, 52px); }
+  .brand-rail li { min-height: clamp(104px, 18svh, 154px); }
+  .brand-mark { width: min(var(--mark-width, 188px), 62%, 112px); }
 
   .opening-menu-toggle:not([hidden]) {
     z-index: 2;
