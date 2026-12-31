@@ -103,11 +103,7 @@ export default {
     } catch (error) {
       const code = deliveryCodes.has(error?.code) ? error.code : error instanceof TypeError ? 'TYPE_ERROR' : 'UNKNOWN';
       console.error('Contact email failed', { code });
-      const message = 'We couldn’t send your inquiry. Try again or email connect@creonity.com directly.';
-      if (request.headers.get('Accept')?.includes('application/json')) {
-        return Response.json({ ok: false, message, deliveryCode: code }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
-      }
-      return reply(503, message);
+      return reply(503, 'We couldn’t send your inquiry. Try again or email connect@creonity.com directly.');
     }
 
     return reply(200, 'Thanks. Your inquiry was sent. We’ll reply by email.');

@@ -567,6 +567,8 @@ h1 strong {
 .contact-submit button:hover:not(:disabled) { background: var(--cream); }
 .contact-submit button:disabled { cursor: wait; }
 .contact-status:not(:empty) { margin-top: 12px; }
+.contact-fallback { display: inline-block; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
+.contact-fallback[hidden] { display: none; }
 
 .site-footer {
   display: flex;
