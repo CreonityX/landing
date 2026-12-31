@@ -1,6 +1,12 @@
 const maxBodyBytes = 16_384;
 const inbox = 'connect@creonity.com';
 const inquiryTypes = { brand: 'Brand', creator: 'Creator' };
+const deliveryCodes = new Set([
+  'E_VALIDATION_ERROR', 'E_SENDER_NOT_VERIFIED', 'E_SENDER_DOMAIN_NOT_AVAILABLE',
+  'E_SENDER_DOMAIN_NOT_CONFIGURED', 'E_EMAIL_SENDING_NOT_READY',
+  'E_RECIPIENT_NOT_ALLOWED', 'E_RECIPIENT_PLAN_RESTRICTED', 'E_RECIPIENT_SUPPRESSED',
+  'E_RATE_LIMIT_EXCEEDED', 'E_DELIVERY_FAILED', 'E_ACCOUNT_SUSPENDED',
+]);
 
 function contactResponse(request, status, message, extraHeaders = {}) {
   const headers = { 'Cache-Control': 'no-store', ...extraHeaders };
@@ -95,8 +101,13 @@ export default {
         ].join('\n'),
       });
     } catch (error) {
-      console.error('Contact email failed', { code: error?.code ?? 'unknown' });
-      return reply(503, 'We couldn’t send your inquiry. Try again or email connect@creonity.com directly.');
+      const code = deliveryCodes.has(error?.code) ? error.code : error instanceof TypeError ? 'TYPE_ERROR' : 'UNKNOWN';
+      console.error('Contact email failed', { code });
+      const message = 'We couldn’t send your inquiry. Try again or email connect@creonity.com directly.';
+      if (request.headers.get('Accept')?.includes('application/json')) {
+        return Response.json({ ok: false, message, deliveryCode: code }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+      }
+      return reply(503, message);
     }
 
     return reply(200, 'Thanks. Your inquiry was sent. We’ll reply by email.');
